@@ -19,7 +19,7 @@ const BG_MODES = [
 ];
 
 const ASSET_KEYS = [
-  "normal_front", "normal_front_body", "normal_front_head",
+  "normal_front", "normal_front_body", "normal_front_head", "normal_front_head_bare",
   "normal_side",  "normal_side_body",  "normal_side_head",
   "normal_back",  "normal_back_body",  "normal_back_head",
   "rain_front",   "rain_front_graft",
@@ -826,12 +826,12 @@ class NezukoRigViewer {
       this.state.motionTimer -= dt;
       const m = this.state.activeMotion;
       if (m === "nod") {
-        tp.headY = Math.sin(this.state.motionTimer * 14) * 20;
+        tp.headY = Math.sin(this.state.motionTimer * 15) * 28;
       } else if (m === "tilt") {
-        tp.headZ = Math.sin(this.state.motionTimer * 6.5) * 16;
+        tp.headZ = Math.sin(this.state.motionTimer * 6.5) * 22;
       } else if (m === "sway") {
         tp.bodyZ = Math.sin(this.state.motionTimer * 7) * 14;
-        tp.headZ = Math.sin(this.state.motionTimer * 7 - 0.5) * 12;
+        tp.headZ = Math.sin(this.state.motionTimer * 7 - 0.5) * 14;
       }
       if (this.state.motionTimer <= 0) {
         this.state.activeMotion = null;
@@ -1171,29 +1171,39 @@ class NezukoRigViewer {
         ctx.drawImage(this.images.layer_torso, ex.x, ex.y, 750, 1000);
         if (this.toggles.showMesh) this._drawMeshGrid(ctx, 160 + ex.x, 320 + ex.y, 430, 460, 8, 9);
       }
-      if (this.layers.head && this.images.normal_front_head) {
+      if (this.layers.head) {
         const ex = this._getExplodeOffset("head");
+        const bareHead = this.images.normal_front_head_bare || this.images.normal_front_head;
         ctx.save();
-        ctx.translate(375 + ex.x + p.headX * 0.65, 315 + ex.y - p.headY * 0.55);
-        ctx.rotate(((p.headZ * Math.PI) / 180) * 0.55);
-        ctx.drawImage(this.images.normal_front_head, -375, -315, 750, 1000);
+        ctx.translate(375 + ex.x + p.headX * 0.7, 315 + ex.y - p.headY * 0.9);
+        ctx.rotate(((p.headZ * Math.PI) / 180) * 0.85);
+        if (bareHead) ctx.drawImage(bareHead, -375, -315, 750, 1000);
         if (this.toggles.showMesh) this._drawMeshGrid(ctx, -200, -300, 400, 310, 9, 8);
         this._drawFaceOverlays(ctx, t);
+        if (this.layers.bamboo && this.images.layer_bamboo) {
+          const exB = this._getExplodeOffset("bamboo");
+          ctx.drawImage(this.images.layer_bamboo, -375 + exB.x, -315 + exB.y, 750, 1000);
+        }
+        if (this.layers.bow && this.images.layer_bow) {
+          const exW = this._getExplodeOffset("bow");
+          ctx.drawImage(this.images.layer_bow, -375 + exW.x, -315 + exW.y, 750, 1000);
+        }
         ctx.restore();
       }
-      if (this.layers.bamboo && this.images.layer_bamboo && isExploding) {
-        const ex = this._getExplodeOffset("bamboo");
-        ctx.drawImage(this.images.layer_bamboo, ex.x, ex.y, 750, 1000);
-        if (this.toggles.showMesh) this._drawMeshGrid(ctx, 275 + ex.x, 250 + ex.y, 185, 65, 6, 3);
-      }
-      if (this.layers.bow && this.images.layer_bow && isExploding) {
-        const ex = this._getExplodeOffset("bow");
-        ctx.drawImage(this.images.layer_bow, ex.x, ex.y, 750, 1000);
-        if (this.toggles.showMesh) this._drawMeshGrid(ctx, 430 + ex.x, 35 + ex.y, 115, 120, 4, 4);
-      }
     } else {
-      // Intact 100% seamless full-body normal render + live head/eye/blush/bow physics!
+      // Intact full-body normal render WITH real visible nod (headY) & tilt (headZ)!
       const fullImg = this.images[angle.normalKey];
+      const nodOffsetY = -p.headY * 1.15;
+      const tiltRad = ((p.headZ * Math.PI) / 180) * 0.72;
+      const nodScaleY = 1 + (p.headY / 30) * 0.032;
+
+      ctx.save();
+      ctx.translate(375, 520);
+      ctx.rotate(tiltRad);
+      ctx.translate(0, nodOffsetY);
+      ctx.scale(1, nodScaleY);
+      ctx.translate(-375, -520);
+
       if (fullImg) {
         ctx.drawImage(fullImg, 0, 0, 750, 1000);
         if (this.toggles.showMesh) this._drawMeshGrid(ctx, 145, 25, 460, 960, 10, 18);
@@ -1204,7 +1214,6 @@ class NezukoRigViewer {
         ctx.translate(375, 315);
         this._drawFaceOverlays(ctx, t);
 
-        // Subtle physics flutter on the pink bow overlay
         if (this.layers.bow && this.images.layer_bow && phys > 0.05) {
           ctx.save();
           const bowPivotX = 460 - 375;
@@ -1216,6 +1225,7 @@ class NezukoRigViewer {
         }
         ctx.restore();
       }
+      ctx.restore();
     }
 
     ctx.restore();
