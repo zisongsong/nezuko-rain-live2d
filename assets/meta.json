@@ -1,0 +1,82 @@
+{
+  "normal_front": {
+    "width": 750,
+    "height": 1000,
+    "bbox": [
+      0,
+      5,
+      739,
+      1000
+    ]
+  },
+  "normal_side": {
+    "width": 750,
+    "height": 1000,
+    "bbox": [
+      0,
+      0,
+      728,
+      1000
+    ]
+  },
+  "normal_back": {
+    "width": 750,
+    "height": 1000,
+    "bbox": [
+      0,
+      0,
+      732,
+      1000
+    ]
+  },
+  "rain_front": {
+    "width": 900,
+    "height": 900,
+    "bbox": [
+      7,
+      53,
+      889,
+      900
+    ]
+  },
+  "rain_side": {
+    "width": 900,
+    "height": 900,
+    "bbox": [
+      33,
+      82,
+      900,
+      900
+    ]
+  },
+  "rain_back": {
+    "width": 900,
+    "height": 900,
+    "bbox": [
+      0,
+      0,
+      876,
+      900
+    ]
+  },
+  "rain_left45": {
+    "width": 900,
+    "height": 900,
+    "bbox": [
+      34,
+      0,
+      889,
+      900
+    ]
+  },
+  "rain_right45": {
+    "width": 900,
+    "height": 900,
+    "bbox": [
+      0,
+      0,
+      872,
+      900
+    ]
+  }
+}

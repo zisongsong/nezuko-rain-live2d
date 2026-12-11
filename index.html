@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Live2D 角色绑定查看器 · 祢豆子接雨</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="mode-full">
+    <div id="viewport-frame">
+      <canvas id="stage"></canvas>
+
+      <!-- Top-left Viewer Header + Live FPS -->
+      <header id="top-left-bar" class="ui-panel">
+        <div class="brand-card">
+          <div class="brand-dot"></div>
+          <div class="brand-text">
+            <div class="brand-title">Live2D 角色绑定查看器</div>
+            <div class="brand-sub">12 层原画精抠 · 2.5D 物理绑定 · 祢豆子接雨</div>
+          </div>
+          <div id="fps-badge" class="fps-badge">60 FPS</div>
+        </div>
+      </header>
+
+      <!-- Top-right Feature Toggle Pills -->
+      <nav id="top-right-bar" class="ui-panel" aria-label="快捷开关">
+        <button id="tog-follow" class="pill-btn active" title="鼠标实时追踪视线与头部">鼠标追踪</button>
+        <button id="tog-blink" class="pill-btn active" title="常态自动自然眨眼">自动眨眼</button>
+        <button id="tog-breathe" class="pill-btn active" title="身体自然呼吸起伏">自动呼吸</button>
+        <button id="tog-physics" class="pill-btn active" title="头发/蝴蝶结/身体物理晃动">物理晃动</button>
+        <button id="tog-mesh" class="pill-btn" title="显示 Live2D 变形网格线">网格显示</button>
+        <button id="tog-explode" class="pill-btn" title="展开查看各拆解图层">图层拆解</button>
+        <button id="btn-bg" class="pill-btn" title="切换背景 (B)">背景：竹林</button>
+        <button id="btn-aspect" class="pill-btn" title="切换横屏 / 9:16 竖屏 (P)">9:16 竖屏</button>
+        <button id="btn-mute" class="pill-btn active" title="音效开关 (M)">音效：开</button>
+        <button id="btn-reset-view" class="pill-btn" title="重置镜头与全部参数 (R)">重置视角</button>
+        <button id="btn-hide-ui" class="pill-btn" title="隐藏全部面板纯净录屏 (H)">隐藏界面</button>
+      </nav>
+
+      <!-- Left Sidebar: Expressions + Motions + Interaction Tips -->
+      <aside id="left-sidebar" class="ui-panel">
+        <section class="panel-card">
+          <div class="panel-header">
+            <span class="panel-title">表情</span>
+            <span class="panel-sub">EXPRESSIONS</span>
+          </div>
+          <div id="expr-list" class="action-list">
+            <button class="list-btn active" data-expr="default"><span>默认</span><i class="dot"></i></button>
+            <button class="list-btn" data-expr="rain"><span>接雨</span><i class="dot"></i></button>
+            <button class="list-btn" data-expr="happy"><span>开心</span><i class="dot"></i></button>
+            <button class="list-btn" data-expr="shy"><span>害羞</span><i class="dot"></i></button>
+            <button class="list-btn" data-expr="wink"><span>单眼眨</span><i class="dot"></i></button>
+            <button class="list-btn" data-expr="surprise"><span>惊讶</span><i class="dot"></i></button>
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <div class="panel-header">
+            <span class="panel-title">动作</span>
+            <span class="panel-sub">MOTIONS</span>
+          </div>
+          <div id="motion-list" class="action-list">
+            <button class="list-btn" data-motion="walk"><span>漫步</span><i class="dot"></i></button>
+            <button class="list-btn" data-motion="sudden_rain"><span>突然接雨</span><i class="dot"></i></button>
+            <button class="list-btn" data-motion="closeup"><span>接雨特写</span><i class="dot"></i></button>
+            <button class="list-btn" data-motion="nod"><span>点头</span><i class="dot"></i></button>
+            <button class="list-btn" data-motion="tilt"><span>歪头</span><i class="dot"></i></button>
+            <button class="list-btn" data-motion="sway"><span>摇摆</span><i class="dot"></i></button>
+            <button class="list-btn" data-motion="jump"><span>跳一跳</span><i class="dot"></i></button>
+            <button class="list-btn" data-motion="turn360"><span>360° 转身</span><i class="dot"></i></button>
+          </div>
+        </section>
+
+        <section class="tips-card">
+          <div>• 点击头顶：摸头害羞眯眼</div>
+          <div>• 点击嘴部：突然仰头接雨</div>
+          <div>• 点击身体：漫步 / 弹跳互动</div>
+          <div>• 右键平移 / 滚轮缩放 / H 隐藏</div>
+        </section>
+      </aside>
+
+      <!-- Right Sidebar: Parameter Sliders + Layer Checklist -->
+      <aside id="right-sidebar" class="ui-panel">
+        <div class="panel-card right-panel-inner">
+          <div class="panel-header sticky-header">
+            <span class="panel-title">参数控制</span>
+            <button id="btn-reset-params" class="mini-btn">全部重置</button>
+          </div>
+
+          <div class="right-scroll">
+            <!-- Group 1: Head & Angle -->
+            <div class="param-group">
+              <div class="group-title">头 · 脸角度 (ANGLE)</div>
+              <div class="slider-row">
+                <label for="p-headX">头 X (左右)</label>
+                <input id="p-headX" type="range" min="-30" max="30" step="0.5" value="0" />
+                <span class="val" data-for="p-headX">0.0</span>
+              </div>
+              <div class="slider-row">
+                <label for="p-headY">头 Y (上下)</label>
+                <input id="p-headY" type="range" min="-30" max="30" step="0.5" value="0" />
+                <span class="val" data-for="p-headY">0.0</span>
+              </div>
+              <div class="slider-row">
+                <label for="p-headZ">头 Z (倾斜)</label>
+                <input id="p-headZ" type="range" min="-20" max="20" step="0.5" value="0" />
+                <span class="val" data-for="p-headZ">0.0</span>
+              </div>
+              <div class="angle-switcher">
+                <button id="btn-angle-prev" class="mini-btn" title="向左转 (←)">◀</button>
+                <span id="angle-readout">视角：正面</span>
+                <button id="btn-angle-next" class="mini-btn" title="向右转 (→)">▶</button>
+              </div>
+            </div>
+
+            <!-- Group 2: Eyes & Face -->
+            <div class="param-group">
+              <div class="group-title">眼 · 表情 (EYES &amp; FACE)</div>
+              <div class="slider-row">
+                <label for="p-eyeL">左眼开闭</label>
+                <input id="p-eyeL" type="range" min="0" max="1" step="0.01" value="1" />
+                <span class="val" data-for="p-eyeL">1.00</span>
+              </div>
+              <div class="slider-row">
+                <label for="p-eyeR">右眼开闭</label>
+                <input id="p-eyeR" type="range" min="0" max="1" step="0.01" value="1" />
+                <span class="val" data-for="p-eyeR">1.00</span>
+              </div>
+              <div class="slider-row">
+                <label for="p-gazeX">视线 X</label>
+                <input id="p-gazeX" type="range" min="-1" max="1" step="0.01" value="0" />
+                <span class="val" data-for="p-gazeX">0.00</span>
+              </div>
+              <div class="slider-row">
+                <label for="p-gazeY">视线 Y</label>
+                <input id="p-gazeY" type="range" min="-1" max="1" step="0.01" value="0" />
+                <span class="val" data-for="p-gazeY">0.00</span>
+              </div>
+              <div class="slider-row">
+                <label for="p-rainOpen">接雨张嘴</label>
+                <input id="p-rainOpen" type="range" min="0" max="1" step="0.01" value="0" />
+                <span class="val" data-for="p-rainOpen">0.00</span>
+              </div>
+              <div class="slider-row">
+                <label for="p-blush">害羞腮红</label>
+                <input id="p-blush" type="range" min="0" max="1" step="0.01" value="0.2" />
+                <span class="val" data-for="p-blush">0.20</span>
+              </div>
+            </div>
+
+            <!-- Group 3: Body & Physics -->
+            <div class="param-group">
+              <div class="group-title">体 · 物理 (BODY &amp; PHYSICS)</div>
+              <div class="slider-row">
+                <label for="p-bodyX">身体 X (重心)</label>
+                <input id="p-bodyX" type="range" min="-30" max="30" step="0.5" value="0" />
+                <span class="val" data-for="p-bodyX">0.0</span>
+              </div>
+              <div class="slider-row">
+                <label for="p-bodyZ">身体 Z (扭转)</label>
+                <input id="p-bodyZ" type="range" min="-20" max="20" step="0.5" value="0" />
+                <span class="val" data-for="p-bodyZ">0.0</span>
+              </div>
+              <div class="slider-row">
+                <label for="p-breathe">呼吸起伏</label>
+                <input id="p-breathe" type="range" min="0" max="1" step="0.01" value="0.5" />
+                <span class="val" data-for="p-breathe">0.50</span>
+              </div>
+              <div class="slider-row">
+                <label for="p-physics">物理晃动强度</label>
+                <input id="p-physics" type="range" min="0" max="2" step="0.05" value="1" />
+                <span class="val" data-for="p-physics">1.00</span>
+              </div>
+              <div class="slider-row">
+                <label for="p-rainAmt">雨量强度</label>
+                <input id="p-rainAmt" type="range" min="0" max="1.5" step="0.05" value="1" />
+                <span class="val" data-for="p-rainAmt">1.00</span>
+              </div>
+              <div class="slider-row">
+                <label for="p-wind">微风摇摆</label>
+                <input id="p-wind" type="range" min="0" max="1" step="0.01" value="0.2" />
+                <span class="val" data-for="p-wind">0.20</span>
+              </div>
+            </div>
+
+            <!-- Group 4: Part Layers -->
+            <div class="param-group layers-group">
+              <div class="group-header-row">
+                <span class="group-title">部件图层 (12)</span>
+                <button id="btn-show-all-layers" class="mini-btn">全显</button>
+              </div>
+              <div id="layer-list" class="layer-list"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Bottom-center Dynamic Feedback Pill -->
+      <div id="feedback-pill" class="feedback-pill ui-panel">常态待机 · 正面</div>
+
+      <!-- Restore UI button in pure recording mode -->
+      <button id="btn-show-ui" class="restore-ui-btn">按 H 显示面板</button>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
